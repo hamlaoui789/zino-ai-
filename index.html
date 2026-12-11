@@ -1,0 +1,268 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ZINO AI</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;
+ background:#050510;
+ color:white;
+ font-family:Arial,sans-serif;
+}
+header{
+ padding:22px 7%;
+ border-bottom:1px solid #292044;
+ display:flex;
+ justify-content:space-between;
+}
+.logo{font-size:26px;font-weight:bold;letter-spacing:3px}
+.logo span{color:#a78bfa}
+main{text-align:center;padding:45px 15px}
+.tag{color:#bba5ff;letter-spacing:3px;font-size:12px}
+h1{font-size:55px;margin:20px}
+h1 span{color:#a78bfa}
+p{color:#aaa}
+#brainArea{height:320px;max-width:600px;margin:auto}
+#brainCanvas{width:100%;height:100%}
+.chat{
+ max-width:650px;margin:15px auto;
+ display:flex;padding:10px;
+ background:#17142b;border:1px solid #7658bb;
+ border-radius:16px;gap:10px;
+}
+input{
+ flex:1;min-width:0;background:transparent;
+ border:0;outline:0;color:white;padding:12px;
+}
+button{
+ background:linear-gradient(120deg,#8855ff,#328bff);
+ border:0;border-radius:12px;padding:13px 22px;
+ color:white;font-weight:bold;
+}
+#reply{margin:20px auto;color:#d5cafa}
+footer{margin-top:45px;color:#777;font-size:12px}
+</style>
+@media (max-width: 600px) {
+  header {
+    padding: 15px;
+  }
+
+  .logo {
+    font-size: 20px;
+  }
+
+  main {
+    padding: 25px 12px;
+  }
+
+  h1 {
+    font-size: 34px;
+  }
+
+  #brainArea {
+    width: 100%;
+    height: 260px;
+  }
+
+  #brainCanvas {
+    width: 100%;
+    height: 100%;
+  }
+
+  .chat {
+    width: 100%;
+    gap: 5px;
+  }
+
+  input {
+    font-size: 13px;
+    padding: 10px 5px;
+  }
+
+  button {
+    padding: 12px;
+  }
+}
+</head>
+<body>
+<header>
+ <div class="logo"><span>ZINO</span> AI</div>
+ <div>✦ SYSTEM ONLINE</div>
+</header>
+<main>
+    <div id="authBox">
+  <h2>Welcome to ZINO AI</h2>
+  <input id="email" type="email" placeholder="Your email">
+  <input id="password" type="password" placeholder="Your password">
+  <button onclick="signUp()">Create account</button>
+  <button onclick="signIn()">Login</button>
+  <p id="authMessage"></p>
+</div>
+ <div class="tag">NEXT GENERATION INTELLIGENCE</div>
+ <h1>Meet your <span>new mind.</span></h1>
+ <p>One intelligence. Every language. Endless possibilities.</p>
+ <div id="brainArea">
+  <canvas id="brainCanvas"></canvas>
+ </div>
+ <div class="chat">
+  <input id="question" placeholder="Ask ZINO anything...">
+  <button onclick="ask()">SEND ↗</button>
+ </div>
+ <div id="reply">Hello! I'm ZINO AI.</div>
+ <footer>© 2026 ZINO AI</footer>
+</main>
+</body>
+</html>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+const canvas = document.getElementById("brainCanvas");
+const scene = new THREE.Scene();
+
+const camera = new THREE.PerspectiveCamera(45, 1, 0.1, 100);
+camera.position.z = 5;
+
+const renderer = new THREE.WebGLRenderer({
+  canvas: canvas,
+  alpha: true,
+  antialias: true
+});
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+
+const brain = new THREE.Group();
+scene.add(brain);
+
+// العقل ثلاثي الأبعاد
+const geometry = new THREE.BufferGeometry();
+const positions = [];
+const colors = [];
+
+for (let i = 0; i < 7000; i++) {
+  const side = Math.random() < 0.5 ? -1 : 1;
+  const x = side * (0.15 + Math.random() * 0.9);
+  const y = (Math.random() - 0.5) * 1.8;
+  const z = (Math.random() - 0.5) * 1.3;
+
+  if (
+    (x*x)/1.1 + (y*y)/0.85 + (z*z)/0.7 > 1
+  ) continue;
+
+  positions.push(x, y, z);
+
+  const color = new THREE.Color();
+  color.setHSL(0.72 + Math.random()*0.12, 1, 0.65);
+  colors.push(color.r, color.g, color.b);
+}
+
+geometry.setAttribute(
+  "position",
+  new THREE.Float32BufferAttribute(positions, 3)
+);
+geometry.setAttribute(
+  "color",
+  new THREE.Float32BufferAttribute(colors, 3)
+);
+
+const material = new THREE.PointsMaterial({
+  size: 0.025,
+  vertexColors: true,
+  transparent: true,
+  opacity: 0.95,
+  blending: THREE.AdditiveBlending
+});
+
+const brainModel = new THREE.Points(geometry, material);
+brain.add(brainModel);
+
+// حلقات ضوئية
+for (let i = 0; i < 3; i++) {
+  const ring = new THREE.Mesh(
+    new THREE.TorusGeometry(1.45 + i*0.15, 0.008, 8, 100),
+    new THREE.MeshBasicMaterial({
+      color: i === 1 ? 0x45ddff : 0x9560ff,
+      transparent: true,
+      opacity: 0.6
+    })
+  );
+  ring.rotation.x = Math.PI / 2 + i * 0.4;
+  brain.add(ring);
+}
+
+scene.add(new THREE.AmbientLight(0xffffff, 1));
+
+function resize() {
+  const width = canvas.clientWidth;
+  const height = canvas.clientHeight;
+  renderer.setSize(width, height, false);
+  camera.aspect = width / height;
+  camera.updateProjectionMatrix();
+}
+
+window.addEventListener("resize", resize);
+resize();
+
+function animate() {
+  requestAnimationFrame(animate);
+  brain.rotation.y += 0.004;
+  brain.rotation.x = Math.sin(Date.now() * 0.0005) * 0.12;
+  renderer.render(scene, camera);
+}
+
+animate();
+
+// تجربة المحادثة
+function ask() {
+  const input = document.getElementById("question");
+  const reply = document.getElementById("reply");
+  if (!input.value.trim()) return;
+
+  reply.textContent =
+    "You: " + input.value +
+    " | ZINO AI Demo — Real AI connection coming soon.";
+
+  input.value = "";
+}
+</script>
+sb_publishable_FHC1A9xIYyLtlYlzY47z5A_7OUW328F<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<script>
+const SUPABASE_URL = "ضع_رابط_المشروع_هنا";
+const SUPABASE_KEY = "ضع_Publishable_Key_هنا";
+
+const supabaseClient = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
+</script>
+</body><script>
+async function signUp() {
+  const email = document.getElementById("email").value;
+  const password = document.getElementById("password").value;
+
+  const { data, error } = await supabaseClient.auth.signUp({
+    email,
+    password
+  });
+
+  document.getElementById("authMessage").textContent =
+    error ? error.message : "Check your email to confirm your account!";
+}
+
+async function signIn() {
+  const email = document.getElementById("email").value;
+  const password = document.getElementById("password").value;
+
+  const { data, error } = await supabaseClient.auth.signInWithPassword({
+    email,
+    password
+  });
+
+  document.getElementById("authMessage").textContent =
+    error ? error.message : "Welcome to ZINO AI!";
+}
+</script>
+</html>
